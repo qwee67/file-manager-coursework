@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Проверки операций с файлами во временном каталоге. */
@@ -34,5 +35,16 @@ class FileManagerTest {
         assertThrows(IOException.class, () -> FileManager.listFiles(temp.resolve("нет")));
         assertThrows(IOException.class, () -> FileManager.fileSize(temp));
         assertThrows(IOException.class, () -> FileManager.copyFile(temp.resolve("нет"), temp));
+    }
+
+    /** Проверяет порядок имён без учёта регистра и изменяемость результата. */
+    @Test void sortsEntriesIgnoringCase() throws IOException {
+        Path zebra = Files.createFile(temp.resolve("zebra.txt"));
+        Path apple = Files.createFile(temp.resolve("Apple.txt"));
+        Path banana = Files.createDirectory(temp.resolve("banana"));
+        List<Path> entries = FileManager.listFiles(temp);
+        assertEquals(List.of(apple, banana, zebra), entries);
+        entries.remove(apple);
+        assertEquals(2, entries.size());
     }
 }

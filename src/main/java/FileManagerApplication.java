@@ -25,13 +25,21 @@ import org.apache.logging.log4j.Logger;
 
 /** Окно файлового менеджера с просмотром и копированием. */
 public final class FileManagerApplication extends Application {
+    /** Журнал событий окна. */
     private static final Logger LOG = LogManager.getLogger(FileManagerApplication.class);
+    /** Редактируемый путь к папке. */
     private final TextField pathField = new TextField();
+    /** Состояние последней операции. */
     private final Label status = new Label("Готово");
+    /** Отображаемые элементы папки. */
     private final ListView<Path> entries = new ListView<>();
+    /** Команда копирования выбранного файла. */
     private final Button copyButton = new Button("Копировать файл");
+    /** Последняя успешно открытая папка. */
     private Path currentDirectory;
+    /** Номер запроса, защищающий от устаревшего результата. */
     private int refreshVersion;
+    /** Главное окно. */
     private Stage stage;
 
     /** Создаёт окно и элементы управления. */
@@ -61,14 +69,18 @@ public final class FileManagerApplication extends Application {
         showDirectory(Path.of(System.getProperty("user.dir")));
     }
 
-    /** Создаёт кнопку и регистрирует выполняемое действие. */
+    /** Создаёт кнопку и регистрирует выполняемое действие.
+     * @param text подпись кнопки
+     * @param action выполняемая команда
+     * @return настроенная кнопка */
     private static Button button(String text, Runnable action) {
         Button button = new Button(text);
         button.setOnAction(event -> action.run());
         return button;
     }
 
-    /** Формирует ячейку с именем, типом и размером элемента каталога. */
+    /** Формирует ячейку с именем, типом и размером элемента каталога.
+     * @return ячейка списка */
     private static ListCell<Path> fileCell() {
         return new ListCell<>() {
             /** Обновляет подпись при изменении отображаемого элемента. */
@@ -103,7 +115,9 @@ public final class FileManagerApplication extends Application {
         if (selected != null) showDirectory(selected.toPath());
     }
 
-    /** Создаёт диалог выбора с начальным каталогом, если он доступен. */
+    /** Создаёт диалог выбора с начальным каталогом, если он доступен.
+     * @param title заголовок диалога
+     * @return настроенный диалог */
     private DirectoryChooser chooser(String title) {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle(title);
@@ -122,7 +136,8 @@ public final class FileManagerApplication extends Application {
         if (currentDirectory != null) showDirectory(currentDirectory);
     }
 
-    /** Проверяет каталог и читает список его элементов в фоновом потоке. */
+    /** Проверяет каталог и читает список его элементов в фоновом потоке.
+     * @param requested запрошенный каталог */
     private void showDirectory(Path requested) {
         final Path directory;
         try { directory = FileManager.requireDirectory(requested); }
@@ -174,14 +189,18 @@ public final class FileManagerApplication extends Application {
         startTask(task, "file-copy");
     }
 
-    /** Запускает фоновое действие в отдельном потоке. */
+    /** Запускает фоновое действие в отдельном потоке.
+     * @param task выполняемая задача
+     * @param name имя потока */
     private static void startTask(Task<?> task, String name) {
         Thread worker = new Thread(task, name);
         worker.setDaemon(true);
         worker.start();
     }
 
-    /** Показывает ошибку и фиксирует причину через Log4j. */
+    /** Показывает ошибку и фиксирует причину через Log4j.
+     * @param title описание операции
+     * @param error исключение, вызвавшее отказ */
     private void showError(String title, Throwable error) {
         String details = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
         if (error instanceof FileAlreadyExistsException) details = "Файл с таким именем уже существует: " + details;
@@ -198,6 +217,7 @@ public final class FileManagerApplication extends Application {
     /** Фиксирует завершение приложения в журнале. */
     @Override public void stop() { LOG.info("Приложение завершено"); }
 
-    /** Запускает графическое приложение. */
+    /** Запускает графическое приложение.
+     * @param args аргументы командной строки */
     public static void main(String[] args) { launch(args); }
 }
